@@ -7,6 +7,13 @@ Página estática (HTML + CSS + JS puro), sem build. Para publicar na Vercel: su
 - Troque `https://SEU-DOMINIO/` na tag `canonical` e use a URL completa em `og:image` (ex.: `https://dominio/img/og.jpg`).
 - Preço: na seção de oferta, preencha `data-price` (ex.: `R$ 47`) e, se quiser, `data-installments`. Vazio mostra a mensagem neutra.
 
+## Botões
+- Todos os botões "Quero o meu" levam ao formulário (seção #contato) e já posicionam o cursor no campo nome. Cada clique gera `cta_formulario` no dataLayer/GA4.
+- O link da Kiwify (`checkoutUrl`) não aparece mais na página; a equipe envia o link pelo WhatsApp.
+
+## Fontes
+- Cormorant Garamond só nos títulos grandes (h1/h2). Textos, subtítulos, perguntas e detalhes em Poppins.
+
 ## Formulário e visitas (Supabase)
 - Projeto Supabase **ADS BR CLIENTES** (`qxhnjzyhtllmtdrcyygi`), mesmas tabelas das outras LPs da agência.
 - Cada envio do formulário grava em `public.lp_leads`: `site = vanessa-organizador`, `nome`, `whatsapp` (55 + DDD + número), `origem` (utm_source / utm_medium, `referencia` ou `direto`) e `servico = organizador-financeiro`.
