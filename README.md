@@ -7,10 +7,12 @@ Página estática (HTML + CSS + JS puro), sem build. Para publicar na Vercel: su
 - Troque `https://SEU-DOMINIO/` na tag `canonical` e use a URL completa em `og:image` (ex.: `https://dominio/img/og.jpg`).
 - Preço: na seção de oferta, preencha `data-price` (ex.: `R$ 47`) e, se quiser, `data-installments`. Vazio mostra a mensagem neutra.
 
-## Formulário (nome e WhatsApp)
-- Em `LP_CONFIG.leadWebhook`, coloque a URL que recebe os contatos (CRM, Power Dash, Make, n8n etc.). A página envia um POST em JSON com `nome`, `whatsapp` (com 55 na frente), `produto`, `origem`, `pagina`, `utm` e `data`.
-- Opcional: `whatsappAfterLead` com o número da Vanessa (ex.: `5551999999999`) para abrir o WhatsApp depois do envio.
-- Sem webhook, o formulário avisa que está em teste e não finge que enviou.
+## Formulário e visitas (Supabase)
+- Projeto Supabase **ADS BR CLIENTES** (`qxhnjzyhtllmtdrcyygi`), mesmas tabelas das outras LPs da agência.
+- Cada envio do formulário grava em `public.lp_leads`: `site = vanessa-organizador`, `nome`, `whatsapp` (55 + DDD + número), `origem` (utm_source / utm_medium, `referencia` ou `direto`) e `servico = organizador-financeiro`.
+- Cada visita grava em `public.lp_visits` (`site`, `referrer`, `path`). Não grava quando a página roda em localhost.
+- A página usa a chave pública (publishable). O RLS só permite inserir; ler os leads exige login no painel (`pode_ver_site`).
+- Opcional: `leadWebhook` envia uma cópia do lead para outra URL; `whatsappAfterLead` abre o WhatsApp depois do envio.
 - O envio dispara `Lead` (Meta), `generate_lead` (GA4) e `lead_form` no dataLayer.
 
 ## Animações

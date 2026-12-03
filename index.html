@@ -76,7 +76,10 @@ window.LP_CONFIG={
   checkoutUrl:"https://pay.kiwify.com.br/F7BaeBG",
   metaPixelId:"",          /* ex.: "1234567890" */
   ga4Id:"",                /* ex.: "G-XXXXXXX" */
-  leadWebhook:"",          /* URL que recebe o formulário (CRM, Make, n8n, Power Dash...) em POST JSON */
+  supabaseUrl:"https://qxhnjzyhtllmtdrcyygi.supabase.co", /* projeto ADS BR CLIENTES */
+  supabaseKey:"sb_publishable_pPz47FYAz02vioGpnwS0uQ_7TEzsCvN", /* chave pública (publishable); o RLS só permite inserir */
+  site:"vanessa-organizador",  /* identificador da LP nas tabelas lp_leads e lp_visits */
+  leadWebhook:"",          /* opcional: outra URL que também recebe o formulário em POST JSON */
   whatsappAfterLead:""     /* opcional: número com DDI e DDD, ex.: "5551999999999", para abrir o WhatsApp depois do envio */
 };
 </script>
@@ -816,6 +819,11 @@ window.addEventListener('DOMContentLoaded',function(){
   if(C.metaPixelId){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',C.metaPixelId);fbq('track','PageView');}
   if(C.ga4Id){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+C.ga4Id;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',C.ga4Id);}
 
+  /* registra a visita (tabela lp_visits) */
+  if(C.supabaseUrl&&C.supabaseKey&&!/^(localhost|127\.)/.test(location.hostname)){
+    try{fetch(C.supabaseUrl+'/rest/v1/lp_visits',{method:'POST',headers:{'apikey':C.supabaseKey,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({site:C.site,referrer:document.referrer||null,path:location.pathname+location.search}),keepalive:true}).catch(function(){});}catch(e){}
+  }
+
   /* cabeçalho */
   var top=document.getElementById('top');
   var onScroll=function(){top.classList.toggle('solid',window.scrollY>30);};onScroll();window.addEventListener('scroll',onScroll,{passive:true});
@@ -862,8 +870,16 @@ window.addEventListener('DOMContentLoaded',function(){
       if(C.whatsappAfterLead){var msg='Olá! Sou '+n+' e tenho uma dúvida sobre o Organizador Financeiro Pessoal.';setTimeout(function(){location.href='https://wa.me/'+C.whatsappAfterLead+'?text='+encodeURIComponent(msg);},1200);}
     };
     var fail=function(){btn.disabled=false;btn.textContent='Quero falar com a equipe';errBox.textContent='Não foi possível enviar agora. Tente de novo em alguns segundos.';errBox.hidden=false;};
-    if(!C.leadWebhook){console.warn('LP: leadWebhook não configurado. O contato não foi enviado.');errBox.textContent='Formulário em teste: configure o destino dos contatos (leadWebhook) antes de publicar.';errBox.hidden=false;btn.disabled=false;btn.textContent='Quero falar com a equipe';return;}
-    fetch(C.leadWebhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true}).then(function(r){r.ok?done():fail();}).catch(fail);
+    var origem=utm.utm_source?(utm.utm_source+(utm.utm_medium?' / '+utm.utm_medium:'')):(document.referrer?'referencia':'direto');
+    var jobs=[];
+    if(C.supabaseUrl&&C.supabaseKey){
+      jobs.push(fetch(C.supabaseUrl+'/rest/v1/lp_leads',{method:'POST',headers:{'apikey':C.supabaseKey,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({site:C.site,nome:n,whatsapp:'55'+d,origem:origem,servico:'organizador-financeiro'}),keepalive:true}).then(function(r){if(!r.ok)throw new Error('supabase '+r.status);}));
+    }
+    if(C.leadWebhook){
+      jobs.push(fetch(C.leadWebhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true}).then(function(r){if(!r.ok)throw new Error('webhook '+r.status);}));
+    }
+    if(!jobs.length){errBox.textContent='Formulário sem destino configurado.';errBox.hidden=false;btn.disabled=false;btn.textContent='Quero falar com a equipe';return;}
+    Promise.all(jobs).then(done).catch(function(e){console.error(e);fail();});
   });
 
   /* contadores */
