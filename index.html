@@ -79,7 +79,7 @@ window.LP_CONFIG={
   supabaseKey:"sb_publishable_pPz47FYAz02vioGpnwS0uQ_7TEzsCvN", /* chave pública (publishable); o RLS só permite inserir */
   site:"vanessa-organizador",  /* identificador da LP nas tabelas lp_leads e lp_visits */
   leadWebhook:"",          /* opcional: outra URL que também recebe o formulário em POST JSON */
-  whatsappAfterLead:""     /* opcional: número com DDI e DDD, ex.: "5551999999999", para abrir o WhatsApp depois do envio */
+  /* depois do envio a pessoa vai para redirect.html (o número do WhatsApp fica configurado lá) */
 };
 </script>
 </head>
@@ -939,7 +939,7 @@ window.addEventListener('DOMContentLoaded',function(){
       if(window.fbq)fbq('track','Lead',{content_name:'Organizador Financeiro Pessoal'});
       if(window.gtag)gtag('event','generate_lead',{form:'duvidas'});
       (window.dataLayer=window.dataLayer||[]).push({event:'lead_form'});
-      if(C.whatsappAfterLead){var msg='Olá! Sou '+n+' e tenho uma dúvida sobre o Organizador Financeiro Pessoal.';setTimeout(function(){location.href='https://wa.me/'+C.whatsappAfterLead+'?text='+encodeURIComponent(msg);},1200);}
+      setTimeout(function(){location.href='redirect.html?nome='+encodeURIComponent(n);},700);
     };
     var fail=function(){btn.disabled=false;btn.textContent='Enviar meus dados';errBox.textContent='Não foi possível enviar agora. Tente de novo em alguns segundos.';errBox.hidden=false;};
     var origem=utm.utm_source?(utm.utm_source+(utm.utm_medium?' / '+utm.utm_medium:'')):(document.referrer?'referencia':'direto');

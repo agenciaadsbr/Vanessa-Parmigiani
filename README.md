@@ -14,6 +14,10 @@ Página estática (HTML + CSS + JS puro), sem build. Para publicar na Vercel: su
 ## Fontes
 - Cormorant Garamond só nos títulos grandes (h1/h2). Textos, subtítulos, perguntas e detalhes em Poppins.
 
+## Páginas extras
+- `/redirect`: para onde a pessoa vai depois de enviar o formulário. Se `WHATSAPP` estiver preenchido no topo do script dela, abre o WhatsApp da equipe com mensagem pronta; vazio, mostra só a confirmação.
+- `/dashboard`: painel de leads (login Admin). Lê só `site = vanessa-organizador`, via sessão do Supabase Auth e RLS (`pode_ver_site` + `lp_acessos`). Usuário no Auth: `admin@vanessa-organizador.adsbr.internal`. A senha não fica neste arquivo.
+
 ## Formulário e visitas (Supabase)
 - Projeto Supabase **ADS BR CLIENTES** (`qxhnjzyhtllmtdrcyygi`), mesmas tabelas das outras LPs da agência.
 - Cada envio do formulário grava em `public.lp_leads`: `site = vanessa-organizador`, `nome`, `whatsapp` (55 + DDD + número), `origem` (utm_source / utm_medium, `referencia` ou `direto`) e `servico = organizador-financeiro`.
