@@ -822,7 +822,6 @@ p,li{text-wrap:pretty}
 
 /* celular: fotos inteiras, sem parallax, e frase do mosaico alinhada */
 @media (max-width:899px){
-  [data-parallax]{transform:none!important}
   .collage img,.duo img{height:100%}
   .collage{height:clamp(420px,118vw,560px);width:100%;max-width:520px;margin-inline:auto}
   .collage .c1{width:64%;height:80%}
@@ -844,6 +843,14 @@ p,li{text-wrap:pretty}
 .tstep .tab .ic{color:var(--wine)}
 .vcard .for{display:flex;align-items:center;gap:.45rem}
 @media (max-width:899px){.vcard .for{justify-content:center}}
+
+/* todas as telas: fotos dos blocos sem corte (sem parallax) e frase do mosaico alinhada */
+.routine [data-parallax],.collage [data-parallax],.duo [data-parallax],.rec [data-parallax]{transform:none!important}
+.routine .pic img{height:100%;object-position:50% 22%}
+.collage img,.duo img,.rec .pic img{height:100%;object-fit:cover}
+.collage .c1{border-radius:200px 200px 26px 26px}
+.collage .stamp{left:0;right:auto;top:auto;bottom:3%;width:44%;transform:none;text-align:left;font-size:1.05rem;line-height:1.4;color:var(--wine)}
+.duo .p2{transform:none}
 </style>
 <footer>
   <div class="wrap">
@@ -989,7 +996,7 @@ window.addEventListener('DOMContentLoaded',function(){
       .from('.bar i',{width:0,duration:1.4,stagger:.15,ease:'power2.out'},1.2);
     if(!window.ScrollTrigger)return;
     gsap.utils.toArray('[data-reveal]').forEach(function(el){gsap.from(el,{y:40,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}});});
-    gsap.utils.toArray('[data-parallax]').forEach(function(img){gsap.fromTo(img,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:img.parentNode,start:'top bottom',end:'bottom top',scrub:true}});});
+    gsap.utils.toArray('.final [data-parallax]').forEach(function(img){gsap.fromTo(img,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:img.parentNode,start:'top bottom',end:'bottom top',scrub:true}});});
     gsap.fromTo('#tilt',{rotateX:24,scale:.9,y:40},{rotateX:0,scale:1,y:0,ease:'none',scrollTrigger:{trigger:'#tilt',start:'top 95%',end:'top 35%',scrub:true}});
     var tf=document.getElementById('trackfill');if(tf){gsap.fromTo(tf,{scaleX:0},{scaleX:1,ease:'none',scrollTrigger:{trigger:'.steps',start:'top 75%',end:'bottom 55%',scrub:true}});}
     gsap.from('.swatches i',{scaleX:0,duration:.9,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:'.swatches',start:'top 85%',once:true}});
