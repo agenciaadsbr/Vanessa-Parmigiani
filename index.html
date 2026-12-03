@@ -337,7 +337,7 @@ window.LP_CONFIG={
 @media (min-width:1000px){
   .tsteps{display:block}
   .tour-grid{grid-template-columns:.8fr 1.2fr;gap:4.5rem;align-items:start}
-  .tstep{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s var(--ease)}
+  .tstep{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.45;transition:opacity .4s var(--ease)}
   .tstep.on{opacity:1}
   .tstep .mob{display:none}
   .sticky-col{display:block;position:sticky;top:14vh}
@@ -962,8 +962,18 @@ window.addEventListener('DOMContentLoaded',function(){
   /* tour: troca a tela conforme o texto ativo (desktop) */
   var steps=[].slice.call(document.querySelectorAll('.tstep')),imgs=[].slice.call(document.querySelectorAll('.stack img')),dots=[].slice.call(document.querySelectorAll('.dots i')),tname=document.getElementById('tourname');
   var setStep=function(i){steps.forEach(function(s,k){s.classList.toggle('on',k===i);});imgs.forEach(function(m,k){m.classList.toggle('on',k===i);});dots.forEach(function(d,k){d.classList.toggle('on',k===i);});if(imgs[i])tname.textContent=imgs[i].dataset.name;};
-  if('IntersectionObserver' in window){var so=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)setStep(+x.target.dataset.i);});},{rootMargin:'-45% 0px -45% 0px'});steps.forEach(function(s){so.observe(s);});}
-  setStep(0);
+  /* passo ativo = o texto mais perto do centro da tela fixa */
+  var cur=-1,col=document.querySelector('.sticky-col .screen')||document.querySelector('.sticky-col');
+  var pick=function(){
+    var ref=window.innerHeight/2;
+    if(col&&col.offsetParent!==null){var r=col.getBoundingClientRect();ref=r.top+r.height/2;}
+    var best=0,bd=1e9;
+    steps.forEach(function(s,k){var c=s.querySelector('h3')||s;var r=c.getBoundingClientRect();var d=Math.abs(r.top+r.height/2-ref);if(d<bd){bd=d;best=k;}});
+    if(best!==cur){cur=best;setStep(best);}
+  };
+  var tick=false;window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;pick();});}},{passive:true});
+  window.addEventListener('resize',pick);
+  setStep(0);pick();
 
   /* movimento com GSAP (se carregar) */
   var go=function(){
