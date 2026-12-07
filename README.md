@@ -14,9 +14,14 @@ Página estática (HTML + CSS + JS puro), sem build. Para publicar na Vercel: su
 ## Fontes
 - Cormorant Garamond só nos títulos grandes (h1/h2). Textos, subtítulos, perguntas e detalhes em Poppins.
 
+## Página do e-book 4 Pilares (`/4-pilares`)
+- Arquivo `4-pilares.html`, feito sobre o mesmo visual do index. Leads e visitas vão para as mesmas tabelas com `site = vanessa-4pilares` e `servico = ebook-4-pilares`.
+- As imagens `img/ebook-*.webp` são páginas reais do e-book (v14). `img/og-4pilares.jpg` é a imagem de compartilhamento.
+- Depois do envio, a pessoa vai para `redirect.html?p=4pilares`.
+
 ## Páginas extras
 - `/redirect`: para onde a pessoa vai depois de enviar o formulário. Se `WHATSAPP` estiver preenchido no topo do script dela, abre o WhatsApp da equipe com mensagem pronta; vazio, mostra só a confirmação.
-- `/dashboard`: painel de leads (login Admin). Lê só `site = vanessa-organizador`, via sessão do Supabase Auth e RLS (`pode_ver_site` + `lp_acessos`). Usuário no Auth: `admin@vanessa-organizador.adsbr.internal`. A senha não fica neste arquivo.
+- `/dashboard`: painel de leads (login Admin). Lê `site = vanessa-organizador` e `vanessa-4pilares`, via sessão do Supabase Auth e RLS (`pode_ver_site` + `lp_acessos`). Usuário no Auth: `admin@vanessa-organizador.adsbr.internal`. A senha não fica neste arquivo.
 
 ## Formulário e visitas (Supabase)
 - Projeto Supabase **ADS BR CLIENTES** (`qxhnjzyhtllmtdrcyygi`), mesmas tabelas das outras LPs da agência.

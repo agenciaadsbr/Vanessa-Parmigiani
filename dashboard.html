@@ -199,7 +199,7 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
           </div>
           <div class="filter-field">
             <label for="lp-filter">LP</label>
-            <select id="lp-filter" multiple size="1"><option value="vanessa-organizador" selected>Organizador Financeiro</option></select>
+            <select id="lp-filter" multiple size="1"><option value="vanessa-organizador" selected>Organizador Financeiro</option><option value="vanessa-4pilares" selected>E-book 4 Pilares</option></select>
           </div>
         </div>
       </div>
@@ -261,6 +261,11 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
   // ==========================================================
   var SUPABASE_URL = "https://qxhnjzyhtllmtdrcyygi.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_pPz47FYAz02vioGpnwS0uQ_7TEzsCvN";
+  // LPs deste painel (coluna "site" em lp_visits / lp_leads)
+  var SITES = ["vanessa-organizador", "vanessa-4pilares"];
+  var LP_NAMES = { "vanessa-organizador": "Organizador Financeiro", "vanessa-4pilares": "E-book 4 Pilares" };
+  var LP_SHORT = { "vanessa-organizador": "Organizador", "vanessa-4pilares": "4 Pilares" };
+  var LP_FULL = { "vanessa-organizador": "do Organizador Financeiro Pessoal", "vanessa-4pilares": "do e-book 4 Pilares da Vida Próspera" };
   var configured = SUPABASE_URL.indexOf('SEU-PROJETO') === -1;
 
   // Tabelas esperadas (ver nota no final da conversa para o SQL de criação):
@@ -443,8 +448,8 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
       var toIso = to + 'T23:59:59';
 
       Promise.all([
-        pgQuery('lp_visits', 'site=eq.vanessa-organizador&created_at=gte.'+fromIso+'&created_at=lte.'+toIso+'&select=created_at&order=created_at.asc'),
-        pgQuery('lp_leads', 'site=eq.vanessa-organizador&created_at=gte.'+fromIso+'&created_at=lte.'+toIso+'&select=id,nome,whatsapp,origem,created_at&order=created_at.desc')
+        pgQuery('lp_visits', 'site=in.('+SITES.join(',')+')&created_at=gte.'+fromIso+'&created_at=lte.'+toIso+'&select=site,created_at&order=created_at.asc'),
+        pgQuery('lp_leads', 'site=in.('+SITES.join(',')+')&created_at=gte.'+fromIso+'&created_at=lte.'+toIso+'&select=id,site,nome,whatsapp,origem,created_at&order=created_at.desc')
       ]).then(function(results){
         var visits = results[0], leads = results[1];
         renderAll(visits, leads, from, to);
@@ -489,8 +494,12 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
       if(totalVisitas === 0 && totalLeads === 0){
         convBody.innerHTML = '<tr class="empty-row"><td colspan="4">Nenhum dado encontrado</td></tr>';
       } else {
-        var conv = totalVisitas > 0 ? (totalLeads/totalVisitas*100).toFixed(1) : '0.0';
-        convBody.innerHTML = '<tr><td>Organizador Financeiro</td><td class="mono">'+totalVisitas+'</td><td class="mono">'+totalLeads+'</td><td class="mono">'+conv+'%</td></tr>';
+        convBody.innerHTML = SITES.map(function(site){
+          var v = visits.filter(function(x){ return x.site === site; }).length;
+          var l = leads.filter(function(x){ return x.site === site; }).length;
+          var c = v > 0 ? (l/v*100).toFixed(1) : '0.0';
+          return '<tr><td>'+LP_NAMES[site]+'</td><td class="mono">'+v+'</td><td class="mono">'+l+'</td><td class="mono">'+c+'%</td></tr>';
+        }).join('');
       }
 
       // Tabela de leads
@@ -499,11 +508,11 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
         leadsBody.innerHTML = '<tr class="empty-row"><td colspan="6">Nenhum lead encontrado</td></tr>';
       } else {
         leadsBody.innerHTML = leads.map(function(l){
-          var waDigits = (l.whatsapp||'').replace(/\D/g,''); if(waDigits.length<=11) waDigits='55'+waDigits; var waLink = 'https://wa.me/' + waDigits + '?text=' + encodeURIComponent('Olá, ' + (l.nome.split(' ')[0]) + '. Recebemos seu contato pela página do Organizador Financeiro Pessoal, da Vanessa Parmigiani, e gostaria de dar continuidade ao seu atendimento.');
+          var waDigits = (l.whatsapp||'').replace(/\D/g,''); if(waDigits.length<=11) waDigits='55'+waDigits; var waLink = 'https://wa.me/' + waDigits + '?text=' + encodeURIComponent('Olá, ' + (l.nome.split(' ')[0]) + '. Recebemos seu contato pela página ' + (LP_FULL[l.site]||'') + ', da Vanessa Parmigiani, e gostaria de dar continuidade ao seu atendimento.');
           return '<tr>'
             + '<td>'+escapeHtml(l.nome)+'</td>'
             + '<td class="mono">'+escapeHtml(l.whatsapp)+'</td>'
-            + '<td><span class="pill">Organizador</span></td>'
+            + '<td><span class="pill">'+(LP_SHORT[l.site]||l.site)+'</span></td>'
             + '<td>'+escapeHtml(l.origem || '—')+'</td>'
             + '<td class="mono">'+fmtDateBR(l.created_at)+'</td>'
             + '<td><a class="wa-btn" href="'+waLink+'" target="_blank" rel="noopener">'

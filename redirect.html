@@ -57,9 +57,12 @@ p{font-size:1.05rem;line-height:1.7;margin:0 0 1.75rem;color:var(--muted)}
      WHATSAPP: número da equipe da Vanessa com DDI e DDD, só dígitos (ex.: "5551999999999").
      Enquanto estiver vazio, a página só confirma o recebimento, e a equipe chama a pessoa. */
   var WHATSAPP = "";
-  var PRODUTO = "Organizador Financeiro Pessoal";
+  var PRODUTOS = { "4pilares": "e-book 4 Pilares da Vida Próspera" };
+  var qs=new URLSearchParams(location.search);
+  var PRODUTO = PRODUTOS[qs.get('p')] || "Organizador Financeiro Pessoal";
+  var VOLTAR = qs.get('p')==='4pilares' ? '4-pilares' : 'index.html';
 
-  var nome=(new URLSearchParams(location.search).get('nome')||'').trim().slice(0,80);
+  var nome=(qs.get('nome')||'').trim().slice(0,80);
   var primeiro=nome.split(/\s+/)[0]||'';
   var title=document.getElementById('title'),text=document.getElementById('text'),btn=document.getElementById('btn'),status=document.getElementById('status');
   if(primeiro){title.textContent='';title.append('Obrigada, '+primeiro+'.');}
@@ -75,8 +78,8 @@ p{font-size:1.05rem;line-height:1.7;margin:0 0 1.75rem;color:var(--muted)}
   }else{
     document.body.classList.add('done');
     document.getElementById('mid-ic').innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    text.textContent='A equipe da Vanessa vai chamar você no WhatsApp para tirar suas dúvidas e mostrar como adquirir o Organizador.';
-    btn.textContent='Voltar para a página';btn.classList.add('back','show');
+    text.textContent='A equipe da Vanessa vai chamar você no WhatsApp para tirar suas dúvidas e mostrar como adquirir o '+(qs.get('p')==='4pilares'?'e-book':'Organizador')+'.';
+    btn.textContent='Voltar para a página';btn.href=VOLTAR;btn.classList.add('back','show');
     status.textContent='';
   }
 })();
