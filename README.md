@@ -16,7 +16,7 @@ Página estática (HTML + CSS + JS puro), sem build. Para publicar na Vercel: su
 
 ## Página do e-book 4 Pilares (`/4-pilares`)
 - Arquivo `4-pilares.html`, feito sobre o mesmo visual do index. Sem formulário: os botões levam direto ao checkout da Kiwify.
-- Configure no `LP_CONFIG` da página: `checkoutUrl` (link da Kiwify do e-book; vazio = botões rolam até a oferta) e, se quiser, `whatsappDuvidas` (mostra o link "Fale com a equipe no WhatsApp"). Preço: `data-price` na seção da oferta.
+- Checkout do e-book: https://pay.kiwify.com.br/XAyiBJQ (R$ 47,00 ou 2x de R$ 24,74). No `LP_CONFIG`: `checkoutUrl` (vazio = botões rolam até a oferta) e, se quiser, `whatsappDuvidas` (mostra o link "Fale com a equipe no WhatsApp"). Preço: `data-price` na seção da oferta.
 - Visitas vão para `lp_visits` com `site = vanessa-4pilares`. Cada clique em comprar também grava em `lp_visits`, com `path = checkout:<botão>`; o painel separa visitas e cliques.
 - O clique dispara `InitiateCheckout` (Meta) e `begin_checkout` (GA4), e as UTMs da página seguem para a Kiwify.
 - As imagens `img/ebook-*.webp` são páginas reais do e-book (v14). `img/og-4pilares.jpg` é a imagem de compartilhamento.
