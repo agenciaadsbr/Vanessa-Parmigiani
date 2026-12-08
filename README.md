@@ -15,9 +15,11 @@ Página estática (HTML + CSS + JS puro), sem build. Para publicar na Vercel: su
 - Cormorant Garamond só nos títulos grandes (h1/h2). Textos, subtítulos, perguntas e detalhes em Poppins.
 
 ## Página do e-book 4 Pilares (`/4-pilares`)
-- Arquivo `4-pilares.html`, feito sobre o mesmo visual do index. Leads e visitas vão para as mesmas tabelas com `site = vanessa-4pilares` e `servico = ebook-4-pilares`.
+- Arquivo `4-pilares.html`, feito sobre o mesmo visual do index. Sem formulário: os botões levam direto ao checkout da Kiwify.
+- Configure no `LP_CONFIG` da página: `checkoutUrl` (link da Kiwify do e-book; vazio = botões rolam até a oferta) e, se quiser, `whatsappDuvidas` (mostra o link "Fale com a equipe no WhatsApp"). Preço: `data-price` na seção da oferta.
+- Visitas vão para `lp_visits` com `site = vanessa-4pilares`. Cada clique em comprar também grava em `lp_visits`, com `path = checkout:<botão>`; o painel separa visitas e cliques.
+- O clique dispara `InitiateCheckout` (Meta) e `begin_checkout` (GA4), e as UTMs da página seguem para a Kiwify.
 - As imagens `img/ebook-*.webp` são páginas reais do e-book (v14). `img/og-4pilares.jpg` é a imagem de compartilhamento.
-- Depois do envio, a pessoa vai para `redirect.html?p=4pilares`.
 
 ## Páginas extras
 - `/redirect`: para onde a pessoa vai depois de enviar o formulário. Se `WHATSAPP` estiver preenchido no topo do script dela, abre o WhatsApp da equipe com mensagem pronta; vazio, mostra só a confirmação.

@@ -219,14 +219,14 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
         <div class="card-head">
           <div>
             <h2>Conversão por LP</h2>
-            <div class="sub">Visitas, cadastros e taxa de conversão.</div>
+            <div class="sub">Visitas, leads do formulário, cliques no botão de compra e conversão (leads + cliques ÷ visitas).</div>
           </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>LP</th><th>Visitas</th><th>Leads</th><th>Conv.</th></tr></thead>
+            <thead><tr><th>LP</th><th>Visitas</th><th>Leads</th><th>Cliques no checkout</th><th>Conv.</th></tr></thead>
             <tbody id="conversion-table-body">
-              <tr class="empty-row"><td colspan="4">Nenhum dado encontrado</td></tr>
+              <tr class="empty-row"><td colspan="5">Nenhum dado encontrado</td></tr>
             </tbody>
           </table>
         </div>
@@ -448,10 +448,13 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
       var toIso = to + 'T23:59:59';
 
       Promise.all([
-        pgQuery('lp_visits', 'site=in.('+SITES.join(',')+')&created_at=gte.'+fromIso+'&created_at=lte.'+toIso+'&select=site,created_at&order=created_at.asc'),
+        pgQuery('lp_visits', 'site=in.('+SITES.join(',')+')&created_at=gte.'+fromIso+'&created_at=lte.'+toIso+'&select=site,path,created_at&order=created_at.asc'),
         pgQuery('lp_leads', 'site=in.('+SITES.join(',')+')&created_at=gte.'+fromIso+'&created_at=lte.'+toIso+'&select=id,site,nome,whatsapp,origem,created_at&order=created_at.desc')
       ]).then(function(results){
-        var visits = results[0], leads = results[1];
+        var all = results[0], leads = results[1];
+        var visits = all.filter(function(v){ return !(v.path||'').startsWith('checkout:'); });
+        var clicks = all.filter(function(v){ return (v.path||'').startsWith('checkout:'); });
+        window.__clicks = clicks;
         renderAll(visits, leads, from, to);
       }).catch(function(err){
         document.getElementById('chart-wrap').innerHTML = '<div class="chart-empty">Não foi possível carregar os dados. Verifique a configuração do Supabase.</div>';
@@ -491,14 +494,15 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
       // Conversão por LP (uma LP por enquanto)
       var convBody = document.getElementById('conversion-table-body');
       var totalVisitas = visits.length, totalLeads = leads.length;
-      if(totalVisitas === 0 && totalLeads === 0){
-        convBody.innerHTML = '<tr class="empty-row"><td colspan="4">Nenhum dado encontrado</td></tr>';
+      if(totalVisitas === 0 && totalLeads === 0 && !(window.__clicks||[]).length){
+        convBody.innerHTML = '<tr class="empty-row"><td colspan="5">Nenhum dado encontrado</td></tr>';
       } else {
         convBody.innerHTML = SITES.map(function(site){
           var v = visits.filter(function(x){ return x.site === site; }).length;
           var l = leads.filter(function(x){ return x.site === site; }).length;
-          var c = v > 0 ? (l/v*100).toFixed(1) : '0.0';
-          return '<tr><td>'+LP_NAMES[site]+'</td><td class="mono">'+v+'</td><td class="mono">'+l+'</td><td class="mono">'+c+'%</td></tr>';
+          var k = (window.__clicks||[]).filter(function(x){ return x.site === site; }).length;
+          var c = v > 0 ? ((l+k)/v*100).toFixed(1) : '0.0';
+          return '<tr><td>'+LP_NAMES[site]+'</td><td class="mono">'+v+'</td><td class="mono">'+l+'</td><td class="mono">'+k+'</td><td class="mono">'+c+'%</td></tr>';
         }).join('');
       }
 
